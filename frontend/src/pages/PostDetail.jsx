@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import { api, getToken } from '../api';
 
 const formatDate = (date) =>
@@ -36,6 +37,28 @@ function PostDetail({ currentUser }) {
     };
 
     loadPost();
+
+    // Set up Socket.IO connection
+    const socketUrl = import.meta.env.VITE_API_URL 
+      ? import.meta.env.VITE_API_URL.replace('/api', '') 
+      : 'http://localhost:5000';
+    
+    const socket = io(socketUrl);
+
+    socket.on('new_comment', (newComment) => {
+      if (newComment.post === id) {
+        setComments((prevComments) => {
+          if (prevComments.some((c) => c._id === newComment._id)) {
+            return prevComments;
+          }
+          return [...prevComments, newComment];
+        });
+      }
+    });
+
+    return () => {
+      socket.disconnect();
+    };
   }, [id]);
 
   const handleDeletePost = async () => {

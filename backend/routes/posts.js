@@ -46,6 +46,13 @@ router.post('/', auth, async (req, res, next) => {
     });
 
     const populatedPost = await post.populate('author', 'username');
+
+    // Emit real-time event to all connected clients
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('new_post', populatedPost);
+    }
+
     return res.status(201).json(populatedPost);
   } catch (error) {
     return next(error);

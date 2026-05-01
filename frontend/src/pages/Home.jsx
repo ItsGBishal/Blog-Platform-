@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import { api } from '../api';
 
 const formatDate = (date) =>
@@ -35,6 +36,21 @@ function Home() {
     };
 
     loadPosts();
+
+    // Set up Socket.IO connection
+    const socketUrl = import.meta.env.VITE_API_URL 
+      ? import.meta.env.VITE_API_URL.replace('/api', '') 
+      : 'http://localhost:5000';
+    
+    const socket = io(socketUrl);
+
+    socket.on('new_post', (newPost) => {
+      setPosts((prevPosts) => [newPost, ...prevPosts]);
+    });
+
+    return () => {
+      socket.disconnect();
+    };
   }, []);
 
   if (loading) {
